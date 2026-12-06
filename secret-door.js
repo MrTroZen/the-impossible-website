@@ -1,21 +1,4 @@
-/**
- * THE SECRET DOORS — MULTI-STAGE 5-DOOR MONTY HALL CHALLENGE
- * 
- * Game Rules:
- * - 5 mysterious doors in a dark neon cyber chamber.
- * - 1 door contains the REAL BAG OF MONEY ($1,000,000) 💰
- * - 4 doors contain comical FAKE COUNTERFEIT CASH 💸
- * 
- * Multi-Stage Elimination Pattern (Repeating until the LAST 2 DOORS):
- * - Step 1: Player chooses a door.
- * - Stage 1 (4 doors remaining): Host eliminates 1 fake door. Player chooses to KEEP or SWITCH.
- * - Stage 2 (3 doors remaining): Host eliminates another fake door. Player chooses to KEEP or SWITCH.
- * - Stage 3 (LAST 2 DOORS): Host eliminates 3rd fake door.
- *   Only 2 doors remain! Ultimate 50/50 Showdown: KEEP your door or SWITCH to the final alternate door!
- * - Final Step: Both remaining doors swing open for the grand reveal!
- * 
- * 100% Vanilla JavaScript & Web Audio API (Zero external dependencies)
- */
+/** Secret Doors: a five-door Monty Hall game with repeated keep-or-switch choices. */
 
 (function () {
   'use strict';
@@ -253,13 +236,13 @@
     if (decisionPanelEl) decisionPanelEl.style.display = 'none';
     if (resultBannerEl) resultBannerEl.style.display = 'none';
     if (phaseBadgeEl) {
-      phaseBadgeEl.textContent = 'PICK A DOOR';
+      phaseBadgeEl.textContent = 'Choose a door';
       phaseBadgeEl.style.color = 'var(--cyan)';
     }
 
-    if (hostTitleEl) hostTitleEl.textContent = 'STEP 1: CHOOSE YOUR DOOR';
+    if (hostTitleEl) hostTitleEl.textContent = 'Choose a door';
     if (hostBodyEl) {
-      hostBodyEl.innerHTML = 'Click any of the <strong>5 doors</strong> below. One holds a <strong>Real Bag of Money 💰 ($1,000,000)</strong>, four hold <strong>Fake Cash 💸</strong>! The host will eliminate fake doors until the <strong>last 2 remain</strong>!';
+      hostBodyEl.innerHTML = 'We’ll open an empty door after each choice.';
     }
 
     renderDoors();
@@ -280,12 +263,6 @@
       bayEl.dataset.door = i;
       bayEl.id = `door-bay-${i}`;
 
-      const tagEl = document.createElement('div');
-      tagEl.className = 'door-tag';
-      tagEl.id = `door-tag-${i}`;
-      tagEl.textContent = `DOOR #${i + 1}`;
-      bayEl.appendChild(tagEl);
-
       const frameEl = document.createElement('div');
       frameEl.className = 'door-frame-3d';
       frameEl.id = `door-frame-${i}`;
@@ -301,20 +278,19 @@
       if (isWinner) {
         interiorEl.innerHTML = `
           <div class="prize-card prize-winner">
-            <div class="prize-glow"></div>
-            <div class="prize-icon">💰</div>
-            <div class="prize-title">REAL MONEY!</div>
+            <div class="prize-icon">$</div>
+            <div class="prize-title">The prize</div>
             <div class="prize-value">+$1,000,000</div>
-            <div class="prize-desc">Certified Gold Bricks & Real Bankrolls</div>
+
           </div>
         `;
       } else {
         interiorEl.innerHTML = `
           <div class="prize-card prize-fake">
-            <div class="prize-icon">${fakeItem.icon}</div>
-            <div class="prize-title">FAKE MONEY</div>
-            <div class="prize-value">$0.00</div>
-            <div class="prize-desc">${fakeItem.name} — ${fakeItem.desc}</div>
+            <div class="prize-icon">×</div>
+            <div class="prize-title">Empty</div>
+
+
           </div>
         `;
       }
@@ -349,7 +325,7 @@
       const pillEl = document.createElement('div');
       pillEl.className = 'door-status-pill';
       pillEl.id = `door-pill-${i}`;
-      pillEl.textContent = 'SELECT';
+      pillEl.textContent = '';
       bayEl.appendChild(pillEl);
 
       frameEl.addEventListener('click', () => handleDoorClick(i));
@@ -403,9 +379,9 @@
 
     updateDoorStates();
 
-    if (hostTitleEl) hostTitleEl.textContent = 'HOST IS SCANNING THE DOORS...';
+    if (hostTitleEl) hostTitleEl.textContent = 'Opening a door…';
     if (hostBodyEl) {
-      hostBodyEl.textContent = `You selected Door #${doorIdx + 1}! Let's see which fake door the host eliminates first...`;
+      hostBodyEl.textContent = `You picked door ${doorIdx + 1}.`;
     }
 
     setTimeout(() => {
@@ -441,7 +417,7 @@
     if (bayEl) bayEl.classList.add('door-revealed-fake');
     if (leafEl) leafEl.classList.add('door-open');
     if (pillEl) {
-      pillEl.textContent = '💸 FAKE MONEY';
+      pillEl.textContent = 'Empty';
       pillEl.className = 'door-status-pill pill-fake';
     }
 
@@ -465,25 +441,25 @@
     awaitingDirectSwitchClick = false;
 
     if (phaseBadgeEl) {
-      phaseBadgeEl.textContent = `${remaining} DOORS LEFT`;
+      phaseBadgeEl.textContent = `${remaining} left`;
       phaseBadgeEl.style.color = 'var(--yellow)';
     }
 
     const stageNum = (TOTAL_DOORS - remaining); // Stage 1 (4 left), Stage 2 (3 left)
-    if (hostTitleEl) hostTitleEl.textContent = `⚡ STAGE ${stageNum}: ${remaining} DOORS REMAINING!`;
+    if (hostTitleEl) hostTitleEl.textContent = `${remaining} doors left`;
     if (hostBodyEl) {
-      hostBodyEl.innerHTML = `I opened <strong>Door #${justRevealed + 1}</strong> to reveal <strong>${fakeInfo.name} (${fakeInfo.icon})</strong> — it was fake! There are now <strong>${remaining} unopened doors</strong>. Do you want to <strong>KEEP Door #${playerChoice + 1}</strong> or <strong>SWITCH to another unopened door</strong>? Once you choose, I will eliminate another fake door!`;
+      hostBodyEl.innerHTML = `Door ${justRevealed + 1} is empty. Keep door ${playerChoice + 1} or choose another.`;
     }
 
     if (decisionHeadingEl) {
-      decisionHeadingEl.textContent = `⚡ ${remaining} DOORS REMAIN! DO YOU KEEP OR SWITCH?`;
+      decisionHeadingEl.textContent = 'Keep or switch?';
     }
 
-    if (btnKeepTitleEl) btnKeepTitleEl.innerHTML = `KEEP DOOR #<span id="keep-door-num">${playerChoice + 1}</span>`;
-    if (btnKeepSubEl) btnKeepSubEl.textContent = 'Stay with your pick & eliminate next fake door';
+    if (btnKeepTitleEl) btnKeepTitleEl.innerHTML = `Keep door <span id="keep-door-num">${playerChoice + 1}</span>`;
+    if (btnKeepSubEl) btnKeepSubEl.textContent = 'Keep this door';
 
-    if (btnSwitchTitleEl) btnSwitchTitleEl.textContent = 'SWITCH DOORS';
-    if (btnSwitchSubEl) btnSwitchSubEl.textContent = 'Pick another unopened door';
+    if (btnSwitchTitleEl) btnSwitchTitleEl.textContent = 'Switch doors';
+    if (btnSwitchSubEl) btnSwitchSubEl.textContent = 'Choose another door';
 
     if (decisionPanelEl) {
       decisionPanelEl.style.display = 'block';
@@ -503,24 +479,24 @@
     playSound('suspense');
 
     if (phaseBadgeEl) {
-      phaseBadgeEl.textContent = '🔥 LAST 2 DOORS!';
-      phaseBadgeEl.style.color = '#ffd700';
+      phaseBadgeEl.textContent = 'Two doors left';
+      phaseBadgeEl.style.color = 'var(--accent)';
     }
 
-    if (hostTitleEl) hostTitleEl.textContent = '🔥 FINAL SHOWDOWN: THE LAST 2 DOORS!';
+    if (hostTitleEl) hostTitleEl.textContent = 'Two doors left';
     if (hostBodyEl) {
-      hostBodyEl.innerHTML = `I opened <strong>Door #${justRevealed + 1}</strong> to reveal <strong>${fakeInfo.name} (${fakeInfo.icon})</strong>! We are down to <strong>THE LAST 2 DOORS</strong>: your <strong>Door #${playerChoice + 1}</strong> and <strong>Door #${alternateTargetDoor + 1}</strong>! One holds the <strong>Real Bag of Money 💰 ($1,000,000)</strong>! Will you <strong>KEEP Door #${playerChoice + 1}</strong> or <strong>SWITCH to Door #${alternateTargetDoor + 1}</strong>?`;
+      hostBodyEl.innerHTML = `Keep door ${playerChoice + 1} or switch to door ${alternateTargetDoor + 1}.`;
     }
 
     if (decisionHeadingEl) {
-      decisionHeadingEl.textContent = `🔥 FINAL 2 DOORS! 50/50 SHOWDOWN: KEEP OR SWITCH?`;
+      decisionHeadingEl.textContent = 'Keep or switch?';
     }
 
-    if (btnKeepTitleEl) btnKeepTitleEl.innerHTML = `KEEP DOOR #<span id="keep-door-num">${playerChoice + 1}</span>`;
-    if (btnKeepSubEl) btnKeepSubEl.textContent = 'Final decision — lock in your gut pick!';
+    if (btnKeepTitleEl) btnKeepTitleEl.innerHTML = `Keep door <span id="keep-door-num">${playerChoice + 1}</span>`;
+    if (btnKeepSubEl) btnKeepSubEl.textContent = 'Keep this door';
 
-    if (btnSwitchTitleEl) btnSwitchTitleEl.textContent = `SWITCH TO DOOR #${alternateTargetDoor + 1}`;
-    if (btnSwitchSubEl) btnSwitchSubEl.textContent = 'Final decision — switch to the last remaining door!';
+    if (btnSwitchTitleEl) btnSwitchTitleEl.textContent = `Switch to door ${alternateTargetDoor + 1}`;
+    if (btnSwitchSubEl) btnSwitchSubEl.textContent = 'Choose the other door';
 
     if (decisionPanelEl) {
       decisionPanelEl.style.display = 'block';
@@ -538,14 +514,14 @@
     updateDoorStates();
 
     if (strategy === 'keep') {
-      if (hostTitleEl) hostTitleEl.textContent = 'YOU DECIDED TO KEEP!';
+      if (hostTitleEl) hostTitleEl.textContent = 'Keeping your door';
       if (hostBodyEl) {
-        hostBodyEl.innerHTML = `You kept <strong>Door #${playerChoice + 1}</strong>! Eliminating another fake door...`;
+        hostBodyEl.innerHTML = 'Opening another empty door…';
       }
     } else {
-      if (hostTitleEl) hostTitleEl.textContent = 'YOU DECIDED TO SWITCH!';
+      if (hostTitleEl) hostTitleEl.textContent = 'Switching doors';
       if (hostBodyEl) {
-        hostBodyEl.innerHTML = `You switched to <strong>Door #${playerChoice + 1}</strong>! Eliminating another fake door...`;
+        hostBodyEl.innerHTML = 'Opening another empty door…';
       }
     }
 
@@ -565,23 +541,23 @@
       bayEl.classList.remove('door-chosen', 'door-switch-candidate', 'final-two-spotlight');
 
       if (revealedDoors.has(i)) {
-        pillEl.textContent = '💸 FAKE MONEY';
+        pillEl.textContent = 'Empty';
         pillEl.className = 'door-status-pill pill-fake';
       } else if (i === playerChoice) {
         bayEl.classList.add('door-chosen');
-        pillEl.textContent = 'YOUR PICK 🔒';
+        pillEl.textContent = 'Your pick';
         pillEl.className = 'door-status-pill pill-chosen';
       } else if (phase === 'DECISION' || phase === 'FINAL_DECISION') {
         bayEl.classList.add('door-switch-candidate');
         if (phase === 'FINAL_DECISION') {
           bayEl.classList.add('final-two-spotlight');
-          pillEl.textContent = 'FINAL SWITCH 🔄';
+          pillEl.textContent = 'Switch';
         } else {
-          pillEl.textContent = 'SWITCH HERE 🔄';
+          pillEl.textContent = 'Switch';
         }
         pillEl.className = 'door-status-pill pill-switch';
       } else {
-        pillEl.textContent = 'SELECT';
+        pillEl.textContent = '';
         pillEl.className = 'door-status-pill';
       }
     }
@@ -613,13 +589,13 @@
       if (i === winningDoor) {
         if (bayEl) bayEl.classList.add('door-is-winner');
         if (pillEl) {
-          pillEl.textContent = '💰 REAL MONEY!';
+          pillEl.textContent = 'Prize';
           pillEl.className = 'door-status-pill pill-winner';
         }
       } else {
         if (bayEl) bayEl.classList.add('door-is-loser');
         if (pillEl) {
-          pillEl.textContent = '💸 FAKE MONEY';
+          pillEl.textContent = 'Empty';
           pillEl.className = 'door-status-pill pill-fake';
         }
       }
@@ -635,19 +611,16 @@
 
       setTimeout(() => {
         playSound('win_cash');
-        if (typeof window.triggerConfetti === 'function') {
-          window.triggerConfetti();
-        }
       }, 350);
 
       if (phaseBadgeEl) {
-        phaseBadgeEl.textContent = 'WINNER! 💰';
+        phaseBadgeEl.textContent = 'Won';
         phaseBadgeEl.style.color = 'var(--lime)';
       }
 
-      if (hostTitleEl) hostTitleEl.textContent = '🎉 YOU FOUND THE REAL MONEY!';
+      if (hostTitleEl) hostTitleEl.textContent = 'Round complete';
       if (hostBodyEl) {
-        hostBodyEl.innerHTML = `AMAZING! Door #${finalDoor + 1} held the <strong>Real Bag of Money 💰</strong>! You navigated all elimination rounds and ${strategy === 'switch' ? 'SWITCHED on the final 2' : 'STUCK with your gut'} to claim <strong>+$1,000,000</strong>!`;
+        hostBodyEl.innerHTML = 'Play again to try another round.';
       }
 
       showResultBanner(true, strategy);
@@ -657,14 +630,14 @@
       }, 350);
 
       if (phaseBadgeEl) {
-        phaseBadgeEl.textContent = 'FAKE CASH! 💸';
-        phaseBadgeEl.style.color = '#ff003c';
+        phaseBadgeEl.textContent = 'Lost';
+        phaseBadgeEl.style.color = 'var(--muted)';
       }
 
-      if (hostTitleEl) hostTitleEl.textContent = '💀 OOF! IT WAS FAKE MONEY!';
+      if (hostTitleEl) hostTitleEl.textContent = 'Round complete';
       const fakeInfo = fakeAssignments[finalDoor];
       if (hostBodyEl) {
-        hostBodyEl.innerHTML = `Door #${finalDoor + 1} held <strong>${fakeInfo.name} (${fakeInfo.icon})</strong>! The Real Bag of Money was behind <strong>Door #${winningDoor + 1}</strong>!`;
+        hostBodyEl.innerHTML = 'Play again to try another round.';
       }
 
       showResultBanner(false, strategy);
@@ -679,16 +652,16 @@
     if (won) {
       resultBannerEl.className = 'door-result-banner banner-win';
       if (resultIconEl) resultIconEl.textContent = '💰';
-      if (resultTitleEl) resultTitleEl.textContent = 'YOU FOUND THE REAL BAG OF MONEY!';
+      if (resultTitleEl) resultTitleEl.textContent = 'You won.';
       if (resultDescEl) {
-        resultDescEl.innerHTML = `You made it to the final 2 and walked away with <strong>+$1,000,000</strong> in real cash! (${strategy === 'switch' ? 'Final Switch Won' : 'Final Keep Won'})`;
+        resultDescEl.innerHTML = 'Added $1,000,000 to your winnings.';
       }
     } else {
       resultBannerEl.className = 'door-result-banner banner-lose';
       if (resultIconEl) resultIconEl.textContent = '💸';
-      if (resultTitleEl) resultTitleEl.textContent = 'WRONG DOOR! IT WAS FAKE CASH!';
+      if (resultTitleEl) resultTitleEl.textContent = 'Not this time.';
       if (resultDescEl) {
-        resultDescEl.innerHTML = `You survived all the way to the last 2, but picked counterfeit bills! The <strong>Real Bag of Money 💰</strong> was hiding behind <strong>Door #${winningDoor + 1}</strong>.`;
+        resultDescEl.innerHTML = `The prize was behind door ${winningDoor + 1}.`;
       }
     }
 
@@ -720,10 +693,10 @@
       } else {
         // Highlight remaining alternate doors for player to choose
         awaitingDirectSwitchClick = true;
-        if (hostTitleEl) hostTitleEl.textContent = 'CLICK WHICH DOOR TO SWITCH TO:';
+        if (hostTitleEl) hostTitleEl.textContent = 'Choose another door';
         if (hostBodyEl) {
           const names = unopenedAlternates.map(n => `#${n + 1}`).join(', ');
-          hostBodyEl.innerHTML = `Click any of the highlighted doors (<strong>${names}</strong>) below to lock in your switch!`;
+          hostBodyEl.innerHTML = `Choose a door: ${names}.`;
         }
         playSound('select');
       }

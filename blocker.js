@@ -42,7 +42,7 @@
     medium: { name: 'Medium', ships: 6, launchers: 0, turrets: 0 },
     impossible: { name: 'Impossible', ships: 8, launchers: 5, turrets: 3 }
   };
-  const SHIP_COLORS = ['#a5f66c', '#c084fc', '#ffae54', '#67e8f9', '#f472b6', '#facc15', '#818cf8', '#fb7185'];
+  const SHIP_COLORS = ['#d6b56c', '#bfa36c', '#c6ad7c', '#d1bb8a', '#aa9368', '#c4a461', '#b9a47a', '#d0b27a'];
   const HALF_WIDTH = 31;
   const HALF_HEIGHT = 17;
   const EDGE = Math.ceil(Math.hypot(HALF_WIDTH, HALF_HEIGHT));
@@ -110,7 +110,7 @@
     cargoEl.hidden = !value;
     cookieEl.classList.toggle('collected', value);
     homeEl.classList.toggle('awaiting-cookie', value);
-    missionEl.textContent = value ? 'COOKIE ON BOARD — BRING IT HOME' : 'MISSION: COLLECT THE COOKIE';
+    missionEl.textContent = value ? 'Cookie on board. Head home.' : 'Collect the cookie';
     field.classList.toggle('carrying-cookie', value);
   }
 
@@ -143,8 +143,8 @@
 
   function updatePatrolStatus() {
     const remaining = aliens.filter(alien => alien.alive).length;
-    patrolStatus.textContent = remaining + '/' + MODES[mode].ships + ' SHIPS / 1.5× SPEED'
-      + (MODES[mode].launchers ? ' / 5 SAMs / 3 BURST TURRETS' : '');
+    patrolStatus.textContent = remaining + '/' + MODES[mode].ships + ' aliens'
+      + (MODES[mode].launchers ? ' · 5 launchers · 3 turrets' : '');
   }
 
   function clearMissiles() {
@@ -221,13 +221,13 @@
     modeInputs.forEach(input => { input.checked = input.value === mode; });
     field.dataset.mode = mode;
     threatNote.textContent = mode === 'impossible'
-      ? '5 guided-missile launchers: 3 below and 2 above. Missiles fly at ⅔ your top speed. Three cookie turrets fire rapid 4-round bursts of straight bullets at 1.5× your top speed. Crossfire can destroy aliens too!'
-      : MODES[mode].ships + ' alien patrols. No ground launchers. Aliens fly at 1.5× your top speed.';
+      ? 'Missiles track you at ⅔ speed. Turrets fire straight four-shot bursts at 1.5× speed.'
+      : 'Aliens fly at 1.5× your top speed.';
     resetMission();
     positionLaunchers();
     render();
-    say(MODES[mode].name + ' mode ready: ' + MODES[mode].ships + ' alien ships'
-      + (MODES[mode].launchers ? ', 5 guided-missile launchers, and 3 cookie turrets. Watch the crossfire!' : '. Collect the cookie and bring it home.'));
+    say('');
+    field.querySelector('.flight-ready-hint').textContent = 'Press Launch to start';
   }
 
   function respawn() {
@@ -271,11 +271,11 @@
     running = value;
     clearControls();
     lastTime = null;
-    toggleBtn.textContent = value ? 'PAUSE FLIGHT' : 'LAUNCH / RESUME';
+    toggleBtn.textContent = value ? 'Pause' : 'Launch';
     toggleBtn.setAttribute('aria-pressed', String(value));
     field.classList.toggle('flight-active', value);
-    if (!value) say('Flight paused. Launch when you are ready.');
-    else say(carrying ? 'Cookie on board! Fly back to the glowing home pad.' : 'Dodge the ' + MODES[mode].ships + ' alien patrols. Collect the cookie, then bring it home.');
+    field.querySelector('.flight-ready-hint').textContent = 'Paused';
+    say(carrying && value ? 'Bring the cookie home.' : '');
   }
 
   // SAT checks rotated hulls. Decorative fins and engine glow are forgiving.
@@ -350,9 +350,9 @@
     addExplosion(player.x, player.y);
     clearControls();
     playSound('hit');
-    const message = source === 'missile' ? 'GUIDED MISSILE HIT! ' : source === 'bullet' ? 'TURRET BURST HIT! ' : 'Alien interception! ';
+    const message = source === 'missile' ? 'Missile hit. ' : source === 'bullet' ? 'Turret hit. ' : 'Caught. ';
     say(message
-      + (lostCookie ? 'The cookie is back on the right. Returning you home.' : 'Returning you to the home pad. Try a different route.'));
+      + (lostCookie ? 'Cookie returned. Try again.' : 'Try again.'));
   }
 
   function destroyAlien(alien) {
@@ -525,7 +525,7 @@
     if (!carrying && Math.hypot(player.x - cookie.x, player.y - cookie.y) < 31) {
       setCargo(true);
       playSound('pickup');
-      say('COOKIE GRABBED! No win yet — carry it back to the home pad on the left.');
+      say('Got it. Now head home.');
     } else if (carrying && Math.hypot(player.x - home.x, player.y - home.y) < 31) {
       wins++;
       winsEl.textContent = wins;
@@ -536,8 +536,7 @@
       resetAliens();
       resetDefences();
       protection = 1;
-      say('COOKIE DELIVERED! +1 win. Your next cookie is ready on the right.');
-      if (typeof window.triggerConfetti === 'function') window.triggerConfetti();
+      say('Cookie delivered.');
     }
   }
 
@@ -596,7 +595,7 @@
     setCargo(false);
     respawn();
     render();
-    say('Mission reset. Collect the cookie on the right and fly it back home.');
+    say('Mission reset.');
   }
   resetBtn.addEventListener('click', resetMission);
   modeInputs.forEach(input => input.addEventListener('change', () => { if (input.checked) setMode(input.value); }));

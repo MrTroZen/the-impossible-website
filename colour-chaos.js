@@ -1,14 +1,4 @@
-/**
- * COLOUR CHAOS — THE 12x12 BOUNCING ARENA (20 MPH)
- * Features:
- * - Displays target colour at the top
- * - Colours bounce around a 12x12 grid arena at 20 MPH
- * - Really similar deceptive impostor shades
- * - Exact wrong response: "WRONG COLOUR. RIGHT CONFIDENCE. 💀"
- * - 2D physics engine with elastic wall rebounds and audio wall-impacts
- * - Speed toggles: 20 MPH, Slow-Mo, and Pause
- * 100% Vanilla JavaScript – No frameworks, no external libraries.
- */
+/** Colour Chaos: moving colour matches, hints, slow motion, and streaks. */
 
 (function () {
   'use strict';
@@ -142,18 +132,18 @@
 
   // Predefined vivid palette families
   const COLOR_PALETTES = [
-    { name: 'CYBER CYAN', h: 186, s: 95, l: 50 },
-    { name: 'TOXIC LIME', h: 88, s: 85, l: 55 },
-    { name: 'HOT MAGENTA', h: 326, s: 95, l: 55 },
-    { name: 'NEON YELLOW', h: 58, s: 98, l: 56 },
-    { name: 'ELECTRIC PURPLE', h: 272, s: 88, l: 60 },
-    { name: 'RADIOACTIVE TANGERINE', h: 28, s: 96, l: 52 },
-    { name: 'LASER EMERALD', h: 152, s: 85, l: 48 },
-    { name: 'PLASMA CRIMSON', h: 350, s: 92, l: 52 },
-    { name: 'ULTRAVIOLET BLUE', h: 232, s: 90, l: 62 },
-    { name: 'SOLAR FLARE GOLD', h: 44, s: 98, l: 52 },
-    { name: 'ACID PINK', h: 338, s: 95, l: 58 },
-    { name: 'DEEP ABYSS TEAL', h: 172, s: 92, l: 46 }
+    { name: 'Cyan', h: 186, s: 95, l: 50 },
+    { name: 'Lime', h: 88, s: 85, l: 55 },
+    { name: 'Magenta', h: 326, s: 95, l: 55 },
+    { name: 'Yellow', h: 58, s: 98, l: 56 },
+    { name: 'Violet', h: 272, s: 88, l: 60 },
+    { name: 'Orange', h: 28, s: 96, l: 52 },
+    { name: 'Green', h: 152, s: 85, l: 48 },
+    { name: 'Red', h: 350, s: 92, l: 52 },
+    { name: 'Blue', h: 232, s: 90, l: 62 },
+    { name: 'Gold', h: 44, s: 98, l: 52 },
+    { name: 'Pink', h: 338, s: 95, l: 58 },
+    { name: 'Teal', h: 172, s: 92, l: 46 }
   ];
 
   // Game State
@@ -183,7 +173,7 @@
   function updateScoreboard() {
     if (streakEl) streakEl.textContent = streak;
     if (bestStreakEl) bestStreakEl.textContent = bestStreak;
-    if (levelEl) levelEl.textContent = `LEVEL ${level}`;
+    if (levelEl) levelEl.textContent = level;
   }
 
   // Populate 144 cells for the 12x12 grid background
@@ -248,7 +238,6 @@
     if (targetNameEl) targetNameEl.textContent = targetColor.name;
     if (targetSwatchEl) {
       targetSwatchEl.style.backgroundColor = targetColor.hex;
-      targetSwatchEl.style.boxShadow = `0 0 30px ${targetColor.hex}95, inset 0 0 15px rgba(255,255,255,0.4)`;
     }
     if (targetHexEl) targetHexEl.textContent = targetColor.hex;
 
@@ -451,14 +440,11 @@
 
       chosenOrb.element.classList.add('selected-correct');
 
-      if (typeof window.triggerConfetti === 'function') {
-        window.triggerConfetti();
-      }
 
       showBanner(
         true,
-        'CORRECT! YOUR EYES ARE SUPERHUMAN! 👁️✨',
-        `Incredible! You caught ${targetColor.name} (${targetColor.hex}) bouncing at 20 MPH! Advancing to Level ${level}...`
+        'Matched.',
+        'Next round in a moment.'
       );
 
       // Auto-advance to next round after brief celebration
@@ -482,17 +468,17 @@
       // Display exact required prompt: "WRONG COLOUR. RIGHT CONFIDENCE. 💀"
       showBanner(
         false,
-        'WRONG COLOUR. RIGHT CONFIDENCE. 💀',
-        `Deceived at 20 MPH! You grabbed ${chosenOrb.option.hex}, but the true ${targetColor.name} was ${targetColor.hex}!`
+        'Not quite.',
+        'Compare your pick with the target.'
       );
 
       // Show side-by-side comparison
       if (resultCompareBox) {
         resultCompareBox.style.display = 'flex';
         if (pickedSwatchPreview) pickedSwatchPreview.style.backgroundColor = chosenOrb.option.hex;
-        if (pickedHexPreview) pickedHexPreview.textContent = `YOUR PICK: ${chosenOrb.option.hex}`;
+        if (pickedHexPreview) pickedHexPreview.textContent = `Picked: ${chosenOrb.option.hex}`;
         if (correctSwatchPreview) correctSwatchPreview.style.backgroundColor = targetColor.hex;
-        if (correctHexPreview) correctHexPreview.textContent = `TARGET: ${targetColor.hex}`;
+        if (correctHexPreview) correctHexPreview.textContent = `Target: ${targetColor.hex}`;
       }
     }
   }
@@ -518,13 +504,13 @@
       if (currentSpeedMode === '20mph') {
         currentSpeedMode = 'slowmo';
         speedMultiplier = 0.28;
-        btnToggleSlowMo.textContent = '🐢 SLOW-MO (5 MPH)';
-        if (speedBadge) speedBadge.textContent = '🐢 VELOCITY: 5 MPH (SLOW-MO)';
+        btnToggleSlowMo.textContent = 'Normal speed';
+        if (speedBadge) speedBadge.textContent = 'Slow motion';
       } else {
         currentSpeedMode = '20mph';
         speedMultiplier = 1.0;
-        btnToggleSlowMo.textContent = '⏸️ 20 MPH ACTIVE';
-        if (speedBadge) speedBadge.textContent = '⚡ VELOCITY: 20 MPH';
+        btnToggleSlowMo.textContent = 'Slow down';
+        if (speedBadge) speedBadge.textContent = 'Normal speed';
       }
     });
   }
